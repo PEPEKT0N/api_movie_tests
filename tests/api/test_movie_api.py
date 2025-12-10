@@ -63,7 +63,8 @@ class TestMovieAPI:
         """
         Негативный тест на получение всех фильмов с отрицательным размером пагинации
         """
-        response = api_manager.movie_api.get_all_movies(endpoint="/movies?pageSize=0", expected_status=400)
+        payload = {"pageSize": 0}
+        response = api_manager.movie_api.get_all_movies(params=payload, expected_status=400)
 
     def test_create_movie_with_incorrect_location(self, api_manager, login_admin, movie_data):
         """

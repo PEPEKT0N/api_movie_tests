@@ -10,10 +10,11 @@ class MovieAPI(CustomRequester):
         super().__init__(session=session, base_url=BASE_URL)
         self.session = session
     
-    def get_all_movies(self, endpoint = MOVIE_ENDPOINT, expected_status=200):
+    def get_all_movies(self, endpoint = MOVIE_ENDPOINT, params=None, expected_status=200):
         return self.send_request(
             method="GET",
             endpoint=endpoint,
+            params=params,
             expected_status=expected_status
         )
 
