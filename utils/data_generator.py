@@ -6,11 +6,11 @@ faker = Faker()
 class DataGenerator:
     @staticmethod
     def generate_random_str(length):
-        return faker.text(40)
+        return faker.text(length)
 
     @staticmethod
-    def generate_random_int(min, max):
-        return random.randint(min, max)
+    def generate_random_int(min_value, max_value):
+        return random.randint(min_value, max_value)
 
     @staticmethod
     def generate_random_location():
