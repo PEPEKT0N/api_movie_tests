@@ -1,6 +1,6 @@
 import pytest
 import requests
-import random
+from api.auth_api import AuthAPI
 from api.api_manager import ApiManager
 from utils.data_generator import DataGenerator
 
@@ -58,3 +58,27 @@ def update_data():
         "description": DataGenerator.generate_random_str(50),
         "price": DataGenerator.generate_random_int(500, 2000)
     }
+
+@pytest.fixture(scope="function")
+def authenticate_admin(api_manager, login_admin):
+    """
+    Авторизация админа. Обновляет session.headers токеном.
+    """
+    api_manager.auth_api.authenticate([login_admin["email"], login_admin["password"]])
+    return api_manager
+
+
+@pytest.fixture(scope="function")
+def create_movie(api_manager, authenticate_admin, movie_data):
+    """
+    Создает фильм перед тестом.
+    После теста — удаляет его.
+    """
+    response = api_manager.movie_api.create_movie(movie_data, expected_status=201)
+    movie = response.json()
+    movie_id = movie["id"]
+    yield movie
+    try:
+        api_manager.movie_api.delete_movie(movie_id, expected_status=200)
+    except:
+        pass

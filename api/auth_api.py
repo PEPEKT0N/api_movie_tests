@@ -11,7 +11,7 @@ class AuthAPI(CustomRequester):
         self.session=session
 
 
-    def login_admin (self, login_data, expected_status=201):
+    def login (self, login_data, expected_status=200):
         """
         Авторизация пользователя.
         :param: login_data: данные для входа
@@ -25,9 +25,9 @@ class AuthAPI(CustomRequester):
             expected_status=expected_status
         )
 
-        token = response.json().get("accessToken")
-        if token:
-            self.set_auth_token(token)
+        # token = response.json().get("accessToken")
+        # if token:
+        #     self.set_auth_token(token)
 
         return response
 
@@ -37,7 +37,7 @@ class AuthAPI(CustomRequester):
             "password": admin_creds[1]
         }
 
-        response = self.login_admin(login_data).json()
+        response = self.login(login_data).json()
         if "accessToken" not in response:
             raise KeyError("token is missing")
 

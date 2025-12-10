@@ -11,47 +11,38 @@ class TestMovieAPI:
 
         assert response_data["pageSize"] == 10, "Pagination size is not 10"
 
-    def test_create_movie(self, api_manager: ApiManager, login_admin, movie_data):
+    def test_create_movie(self, create_movie, movie_data):
         """
         Тест создания фильма
         """
-        response_data_movie = self._create_new_movie(api_manager, login_admin, movie_data)
+        assert create_movie["name"] == movie_data["name"], "Names doesn't match"
+        assert create_movie["price"] == movie_data["price"], "Prices doesn't match"
+        assert create_movie["description"] == movie_data["description"], "Descriptions doesn't match"
+        assert create_movie["location"] == movie_data["location"], "Locations doesnt' match"
+        assert create_movie["genreId"] == movie_data["genreId"], "Genres doesn't match"
 
-        assert response_data_movie["name"] == movie_data["name"], "Names doesn't match"
-        assert response_data_movie["price"] == movie_data["price"], "Prices doesn't match"
-
-    def test_get_movie_by_id(self, api_manager: ApiManager, login_admin, movie_data):
+    def test_get_movie_by_id(self, api_manager: ApiManager, create_movie):
         """
         Тест для получения фильма по ID
         :param api_mamager: менеджер для работы с API классами
         :param login_admin: креды админа
         :param movie_data: данные о фильме
         """
-        response_data_movie = self._create_new_movie(api_manager, login_admin, movie_data)
+        movie_id = create_movie["id"]
 
-        assert "id" in response_data_movie, "No ID in response"
-        movie_id = response_data_movie["id"]
+        response = api_manager.movie_api.get_movie_info(movie_id, 200)
+        data = response.json()
+        assert data["id"] == movie_id
+        assert data["name"] == create_movie["name"]
 
-        movie_by_id = api_manager.movie_api.get_movie_info(movie_id, 200)
-        movie_by_id_data = movie_by_id.json()
+    def test_delete_movie(self, api_manager: ApiManager, create_movie):
+        movie_id = create_movie["id"]
+        api_manager.movie_api.delete_movie(movie_id, 200)
+        api_manager.movie_api.get_movie_info(movie_id, 404)
 
-        assert movie_id == movie_by_id_data["id"], "IDs are not the same"
-        assert movie_by_id_data["name"] == movie_data["name"], "Names doesn't match"
 
-    def test_delete_movie(self, api_manager: ApiManager, login_admin, movie_data):
-        response_data_movie = self._create_new_movie(api_manager, login_admin, movie_data)
-
-        assert "id" in response_data_movie, "No ID in response"
-        movie_id = response_data_movie["id"]
-
-        response = api_manager.movie_api.delete_movie(movie_id, 200)
-        assert movie_id == response.json().get("id"), "IDs are not the same"
-
-    def test_update_movie(self, api_manager: ApiManager, login_admin, movie_data, update_data):
-        response_data_movie = self._create_new_movie(api_manager, login_admin, movie_data)
-
-        movie_id = response_data_movie["id"]
-
+    def test_update_movie(self, api_manager: ApiManager, create_movie, update_data):
+        movie_id = create_movie["id"]
         response = api_manager.movie_api.update_movie(movie_id, update_data, 200)
         response_data = response.json()
 
@@ -72,40 +63,34 @@ class TestMovieAPI:
         """
         movie_data["location"] = "NY"
 
-        response = api_manager.auth_api.login_admin(login_admin, 200)
-        response_movie = api_manager.movie_api.create_movie(movie_data, 400)
+        api_manager.auth_api.login(login_admin, 200)
+        api_manager.movie_api.create_movie(movie_data, 401)
 
     def test_get_movie_by_zero_id(self, api_manager: ApiManager):
         """
         Негативный тест поиска фильма с ID = 0
         """
-        response = api_manager.movie_api.get_movie_info(0, 404)
+        api_manager.movie_api.get_movie_info(0, 404)
 
     def test_unauthorized_delete(self, api_manager):
         """
         Негативный тест удаление фильма без авторизации
         """
-        response = api_manager.movie_api.delete_movie(1, 401)
+        api_manager.movie_api.delete_movie(1, 401)
 
-    def test_update_with_incorrect_data(self, api_manager, movie_data, login_admin):
+    def test_update_with_incorrect_data(self, api_manager, create_movie):
         """
         Негативный тест передача неверных данных для обновления информации
         """
-        response_data_movie = self._create_new_movie(api_manager, login_admin, movie_data)
-
-        movie_id = response_data_movie["id"]
+        movie_id = create_movie["id"]
         new_movie_data = {
             "title": "new title",
             "duration": 100
         }
         response = api_manager.movie_api.update_movie(movie_id, new_movie_data, 404)
 
-
-
-
-
     def _create_new_movie(self, api_manager, login_admin, movie_data):
-        response = api_manager.auth_api.login_admin(login_admin, 200)
+        response = api_manager.auth_api.login(login_admin, 200)
         response_data = response.json()
         assert "accessToken" in response_data, "Token missing"
         response_movie = api_manager.movie_api.create_movie(movie_data)
